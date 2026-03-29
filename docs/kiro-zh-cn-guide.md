@@ -1,70 +1,73 @@
-# Kiro 汉化扩展与增强补丁讲解
+# Kiro 简体中文语言包与增强补丁说明
 
-## 1. 你会得到什么
+这份文档写给两类人：
 
-这个项目不是单纯塞给你一份翻译文件，而是把 Kiro 汉化拆成了两层能力：
+- 想直接把 Kiro 换成中文来用的人
+- 准备继续维护这套汉化方案的人
 
-1. 标准语言包扩展
-2. 可选增强补丁
+先说结论。这个项目不是单一的“汉化包”，而是两部分一起工作：
 
-这样做的原因很直接：Kiro 继承了 VS Code 的语言包机制，但它自己的私有扩展里仍然有一部分界面文案没有完全走这个机制。如果只做普通扩展，能覆盖大部分界面，但做不到你要的“尽量完整”；如果只改应用文件，又会很难跟版本同步。所以这里采用“双层方案”。
+- 一套标准语言包扩展
+- 一套可选的增强补丁
 
-## 2. 原理讲清楚
+之所以拆成这样，不是为了复杂，而是 Kiro 目前的文本来源本来就分成两层。能走标准机制的，尽量按标准机制来；标准机制碰不到的，再用补丁去补。
 
-### 2.1 Kiro 为什么能吃 VS Code 语言包
+## 背景
 
-我直接检查了本机安装的 Kiro：
+Kiro 的底层还是 VS Code 这一套，因此 Workbench 和很多内建扩展的本地化机制也沿用了下来。对这部分内容，最稳妥的办法就是直接使用兼容的语言包。
 
-- Kiro 的 `product.json` 指向的是 Open VSX 扩展体系
-- Kiro 的 `vsCodeVersion` 当前是 `1.107.1`
-- 它的大多数内置扩展 ID 仍然是 `vscode.*`
-- 它自己的核心 Agent 扩展 ID 是 `kiro.kiroAgent`
+问题在于，Kiro 自己的私有扩展和部分前端页面里，还有一些文本没有通过 `package.nls.json` 或 `vscode.l10n` 暴露出来。这些字符串普通语言包是碰不到的。它们通常直接写在：
 
-这意味着：
+- `package.json`
+- 前端 webview 的打包产物
+- 私有页面的前端 bundle
 
-- VS Code 官方简体中文语言包里的大部分翻译资源，Kiro 可以直接复用
-- 我们只需要额外给 `kiro.kiroAgent` 补一份中文翻译
+所以如果只做语言包，覆盖面会很大，但不会彻底；如果只靠直接改应用文件，又很难维护，也不利于跟版本走。
 
-### 2.2 标准语言包能覆盖哪些东西
+这个仓库的思路就是把两件事分开处理：
 
-标准语言包擅长翻译两类内容：
+- 标准部分走扩展
+- 私有缺口走补丁
 
-1. Workbench 主程序字符串
-2. 扩展里通过 `package.nls.json` 或 `vscode.l10n` 暴露出来的字符串
+## 这套方案到底覆盖了什么
 
-在这个项目里，`npm run build` 会做几件事：
+### 语言包扩展负责的部分
 
-1. 读取本机 Kiro 版本与 `vsCodeVersion`
-2. 去 `microsoft/vscode-loc` 找最接近当前 Kiro 基座版本的简体中文资源
-3. 只复制当前 Kiro 真正会用到的翻译文件
-4. 追加一份 `kiro.kiroAgent.i18n.json`
-5. 生成一个新的、可安装的 Kiro 简中语言包扩展
+这部分是“正常做法”，优先级最高。
 
-### 2.3 为什么还要有增强补丁
+主要覆盖：
 
-因为 Kiro 私有扩展里还有两类字符串不会被普通语言包覆盖：
+- Kiro 底层 Workbench
+- 兼容 VS Code 的内建扩展
+- `kiro.kiroAgent` 中已经走 `package.nls.json` 的命令、视图、菜单、标题和欢迎文案
 
-1. `package.json` 中直接写死的英文标题、欢迎文案、命令文本
-2. webview 前端 bundle 里直接写死的英文文案
+换句话说，只要一段文本已经被 Kiro 暴露给语言包机制，这一层就能接住。
 
-比如：
+### 增强补丁负责的部分
 
-- `Focus Chat Input`
-- `Start new chat session`
-- `Add Custom Power`
-- `Third-party powers disclaimer`
+这部分是补位，不是主路径。
 
-这些字符串如果没有外置到 `package.nls.json` 或 `l10n bundle`，普通语言包扩展根本碰不到。
+主要处理两类情况：
 
-所以这个项目提供了 `npm run patch:app`：
+- `kiro.kiro-agent/package.json` 里没有外置出去的英文
+- Kiro 私有前端 bundle 中直接写死的英文
 
-- 它会先给 Kiro 原文件做备份
-- 再对 `kiro.kiro-agent/package.json` 做结构化改写
-- 再对几个关键 webview bundle 做精确字符串替换
+例如欢迎页、Powers、Hooks、右侧会话面板这种页面，经常会出现“主程序已经中文了，但局部还留着几块英文”的情况。这些通常就是补丁层的工作。
 
-这就是“为什么要双层”的核心原因。
+## 为什么不能只靠语言包
 
-## 3. 项目结构
+原因很简单。标准语言包只会处理应用愿意交给它处理的字符串。
+
+如果一段文案没有被外置出来，而是直接写死在前端代码里，那么语言包扩展是无能为力的。不是翻译没写，而是机制上根本进不去。
+
+这也是为什么这个项目会同时提供：
+
+- `npm run build`
+- `npm run patch:app`
+
+前者生成标准语言包，后者处理剩下那部分私有文本。
+
+## 项目结构
 
 ```text
 .
@@ -85,258 +88,251 @@
 └── package.json
 ```
 
-关键文件说明：
+几个关键文件的作用如下。
 
-- `src/kiro-package-translations.json`
-  负责 `kiro.kiroAgent/package.nls.json` 那一层的标准翻译。
+`src/kiro-package-translations.json`
 
-- `src/kiro-package-overrides.json`
-  负责 Kiro 私有扩展 `package.json` 里没有外置的英文文本。
+- 存放 `kiro.kiroAgent/package.nls.json` 对应的中文翻译
 
-- `src/webview-overrides.json`
-  负责当前已经定位到的私有前端英文文案替换。
+`src/kiro-package-overrides.json`
 
-- `scripts/build-language-pack.mjs`
-  负责生成真正的语言包扩展目录。
+- 存放 `kiro.kiro-agent/package.json` 里那些没有外置的文本覆盖规则
 
-- `scripts/package-extension.mjs`
-  负责把生成目录打包成 `.vsix`。
+`src/webview-overrides.json`
 
-- `scripts/apply-kiro-enhancements.mjs`
-  负责对 Kiro 安装目录应用可选增强补丁。
+- 存放私有前端 bundle 的精确替换规则
 
-## 4. 使用方式
+`scripts/build-language-pack.mjs`
 
-### 4.0 平台支持说明
+- 读取当前本机 Kiro 版本
+- 拉取适配的 `vscode-loc` 简体中文资源
+- 生成 Kiro 可安装的语言包扩展目录
 
-当前更准确的说法是：
+`scripts/package-extension.mjs`
 
-- 语言包构建与 VSIX 打包：macOS、Windows、Linux 都可以使用
-- 增强补丁：macOS 已验证；Windows 已加入默认路径与进程检测支持，但仍建议先 dry-run，再在真实环境中验证；Linux 取决于你的 Kiro 安装方式
+- 在构建完成后调用 `vsce` 打包出 `.vsix`
 
-如果你在 Windows 上使用，常见安装路径可以通过下面的环境变量显式指定：
+`scripts/apply-kiro-enhancements.mjs`
 
-```powershell
-$env:KIRO_APP_ROOT="C:\Users\<你的用户名>\AppData\Local\Programs\Kiro\resources\app"
-```
+- 对本机 Kiro 安装目录应用增强补丁
+- 自动生成备份
+- 输出补丁报告
 
-### 4.1 构建语言包目录
+## 工作方式
+
+### 1. 构建语言包
+
+执行：
 
 ```bash
 npm run build
 ```
 
-这一步会输出：
+这一步会做几件事：
 
-- `build/kiro-language-pack-zh-cn/package.json`
-- `build/kiro-language-pack-zh-cn/translations/...`
-- `build/kiro-language-pack-zh-cn/build-report.json`
+- 找到本机 Kiro 的 `resources/app`
+- 读取 Kiro 当前版本和底层 `vsCodeVersion`
+- 去 `microsoft/vscode-loc` 找最接近的简体中文资源
+- 复制当前 Kiro 真正能用到的翻译文件
+- 追加一份 `kiro.kiroAgent` 的中文翻译
 
-如果构建成功，说明语言包扩展骨架已经可用。
+输出目录在：
 
-### 4.2 打包成 VSIX
+```text
+build/kiro-language-pack-zh-cn
+```
+
+### 2. 打包 VSIX
+
+执行：
 
 ```bash
 npm run package
 ```
 
-这一步会自动：
+这一步会重新构建一次，然后调用 `@vscode/vsce` 打包，产出：
 
-1. 重新构建
-2. 用 `@vscode/vsce` 打包
-3. 产出 `dist/kiro-language-pack-zh-cn-<版本>.vsix`
+```text
+dist/kiro-language-pack-zh-cn-<版本>.vsix
+```
 
-### 4.3 在 Kiro 里安装
+### 3. 安装语言包
 
-你可以在 Kiro 中使用“从 VSIX 安装扩展”的方式安装：
+在 Kiro 中从 VSIX 安装扩展，然后重启，最后把显示语言切到 `zh-cn`。
 
-1. 打开 Kiro
-2. 打开扩展视图
-3. 选择“Install from VSIX...”或对应的本地安装入口
-4. 选择 `dist/kiro-language-pack-zh-cn-<版本>.vsix`
-5. 安装完成后重启 Kiro
-6. 使用 `Configure Display Language` 或显示语言相关入口切到 `zh-cn`
+只做这一步，通常已经能覆盖绝大多数主界面内容。
 
-如果你的 Kiro 已经自动识别到新语言包，重启后通常就能看到中文界面。
+### 4. 预览增强补丁
 
-### 4.4 预览增强补丁
+如果安装语言包后还有残留英文，先执行：
 
 ```bash
 npm run patch:app:dry
 ```
 
-它不会改文件，只会输出：
+这一步不会改文件，只会告诉你：
 
-- 将要改哪些文件
-- 每个文件会替换多少处
-- 报告写到 `build/enhancement-report.json`
+- 会改哪些文件
+- 每个文件预计命中多少处
 
-### 4.5 应用增强补丁
+报告会写到：
+
+```text
+build/enhancement-report.json
+```
+
+### 5. 应用增强补丁
+
+确认没问题之后再执行：
 
 ```bash
 npm run patch:app
 ```
 
-这一步会：
+脚本会先备份，再写入修改。备份目录在：
 
-1. 在 `backups/` 下创建备份
-2. 修改 Kiro 安装目录中的私有扩展文件
-3. 输出补丁报告
+```text
+backups/
+```
 
-建议顺序是：
+## 推荐使用顺序
 
-1. 先安装语言包扩展
-2. 再决定是否应用增强补丁
+实际使用里，建议按下面的顺序来：
 
-## 5. 两层方案分别覆盖什么
+1. `npm run build`
+2. `npm run package`
+3. 在 Kiro 里安装 VSIX
+4. 重启并切换到 `zh-cn`
+5. 如果还有明显英文，再执行 `npm run patch:app:dry`
+6. 确认后再执行 `npm run patch:app`
 
-### 5.1 语言包扩展覆盖
+这么做的好处是，先吃到稳定的标准机制，再决定要不要改安装目录里的私有文件。
 
-- 主程序 Workbench 中文
-- VS Code 兼容内置扩展中文
-- Kiro 私有扩展中通过 `package.nls.json` 暴露的：
-  - 命令名
-  - 视图名
-  - 标签名
-  - MCP 欢迎文案
-  - 规格导航按钮
-  - 钩子、Steering、Powers 等入口标题
+## 当前覆盖到什么程度
 
-### 5.2 增强补丁覆盖
+以当前维护的版本为准，这个项目已经补到了下面这些范围：
 
-- Kiro 私有扩展 `package.json` 中写死的命令标题
-- `viewsWelcome` 中写死的欢迎文案
-- Powers webview 中写死的按钮和说明文本
+- `kiro.kiroAgent` 的 `package.nls` 文本
+- `package.json` 中一部分未外置的标题和欢迎文案
+- Powers 相关页面
+- Hooks 编辑器
+- 欢迎页
+- 右侧会话选择面板
 
-## 6. 当前版本已经补到哪一层
+这意味着日常使用里最容易看到的英文残留，大多已经被纳入了规则。
 
-当前项目已经补上的重点包括：
+## 为什么文档里不写“100% 完整汉化”
 
-- `kiro.kiroAgent` 的 `package.nls` 键全量中文
-- MCP、Spec、Steering、Hooks、Powers 相关主入口中文
-- Powers 面板里“添加自定义能力包”“检查更新”“第三方免责声明”等关键文案中文
-- 空工作区与 Spec/Steering/Hooks 欢迎区中文
+因为这句话说出来不负责。
 
-## 7. 为什么我说“尽量完整”而不是口头承诺 100%
+更现实的说法应该是：
 
-这里我需要非常坦诚。
+- 对当前已适配的 Kiro 版本，这套方案已经覆盖了绝大部分用户可见界面
+- 只要 Kiro 后续升级并新增私有字符串，就还需要继续补规则
 
-从扩展机制上说，只要某段英文没有被 Kiro 公开到语言包接口里，纯扩展就无法百分之百替换。这个项目已经把“官方可覆盖层”和“可安全补丁层”都做进去了，但仍然可能存在以下残余：
+问题不在翻译能力，而在于上游产品本身还在变，而且其中一部分页面没有把文本外置出来。
 
-- 新版 Kiro 新增的私有 webview 文案
-- 被打包压缩后、暂时还没建立替换映射的前端字符串
-- Agent 内部工作流提示词、模板文本中并非面向最终界面的英语
+所以这个项目追求的是“可维护地尽量完整”，而不是一次性拍胸口说永远 100%。
 
-所以更准确的说法是：
+## 升级 Kiro 后怎么维护
 
-- 对当前本机 Kiro `0.11.107` / VS Code `1.107.1`，这个项目已经覆盖了绝大多数用户可见界面
-- 若 Kiro 后续升级，新字符串需要再补一次映射
-
-## 8. 版本升级后怎么维护
-
-维护思路也很简单：
+一般就是下面这个流程：
 
 1. 升级 Kiro
-2. 重新运行 `npm run build`
-3. 查看 `build-report.json`
-4. 如果发现 Kiro 私有扩展新增了未外置字符串：
-   - 加到 `src/kiro-package-overrides.json`
-   - 或加到 `src/webview-overrides.json`
-5. 重新打包
+2. 重新执行 `npm run build`
+3. 安装新的语言包，看看还有哪些英文残留
+4. 如果是标准机制里的缺口，补 `src/kiro-package-translations.json`
+5. 如果是 `package.json` 里的文本，补 `src/kiro-package-overrides.json`
+6. 如果是私有前端 bundle，补 `src/webview-overrides.json`
 
-如果以后 Kiro 把更多字符串迁移进 `package.nls.json` 或 `l10n bundle`，维护成本会进一步下降。
+建议新增 webview 替换规则时尽量保持“精确字符串替换”，不要做过宽的关键词替换。之前已经踩过一次坑，像 `Install` 这种通用词，如果直接全局替换，很容易把变量名一起改坏。
 
-## 9. 风险与注意事项
+## 平台说明
 
-### 9.1 语言包扩展基本安全
+目前更准确的说法如下。
 
-标准语言包扩展本质上是 Kiro 正常识别的扩展形态，风险低，推荐优先使用。
+语言包构建和 VSIX 打包：
 
-### 9.2 增强补丁是“有收益也有代价”的方案
+- macOS 可用
+- Windows 可用
+- Linux 理论可用，前提是你的 Kiro 安装结构符合脚本预期
 
-增强补丁的代价在于它会直接修改 Kiro 安装目录中的文件，因此你需要注意：
+增强补丁：
 
-- Kiro 更新后补丁可能失效
-- 某些平台下修改应用包体可能影响签名或完整性校验
-- 如果 Kiro 重新安装，通常需要重新应用补丁
-- Windows 上若 Kiro 正在运行，系统可能会锁定正在使用的前端 bundle 文件
+- macOS 已验证
+- Windows 已补充默认路径与进程检测逻辑，但还没有完整实机回归
+- Linux 是否可用，取决于你的安装路径和文件权限
 
-所以我建议你把增强补丁视为：
+Windows 常见安装路径可以手动指定：
 
-- 为了更完整汉化而启用的可选能力
-- 先 dry-run，再决定是否正式应用
+```powershell
+$env:KIRO_APP_ROOT="C:\Users\<你的用户名>\AppData\Local\Programs\Kiro\resources\app"
+```
 
-## 10. 常见问题
+如果不设置，脚本会先尝试常见默认路径。
 
-### 10.1 提示找不到 Kiro 安装目录
+## 风险和边界
 
-设置环境变量：
+### 语言包层
+
+这部分风险很低，因为它本质上就是 Kiro 能识别的扩展。
+
+### 增强补丁层
+
+这部分需要额外注意，因为它会直接改本机安装目录里的文件。
+
+你需要知道：
+
+- Kiro 升级后补丁可能失效
+- 重新安装 Kiro 后通常需要重新补一次
+- 某些平台可能会对运行中的应用文件加锁
+- 个别平台上修改应用包体可能影响签名或完整性校验
+
+所以补丁层一直都应该被看作“可选增强”，而不是默认必做步骤。
+
+## 常见问题
+
+### 找不到 Kiro 安装目录
+
+请手动指定 `KIRO_APP_ROOT`，它应该指向 Kiro 的 `resources/app` 目录。
+
+macOS 例子：
 
 ```bash
 export KIRO_APP_ROOT="/Applications/Kiro.app/Contents/Resources/app"
 ```
 
-然后再执行命令。
+Windows 例子：
 
-### 10.2 打包失败
+```powershell
+$env:KIRO_APP_ROOT="C:\Users\<你的用户名>\AppData\Local\Programs\Kiro\resources\app"
+```
 
-`npm run package` 会通过 `npx` 拉起 `@vscode/vsce`。如果网络受限，你可以先确认：
+### 打包失败
 
-- Node 版本不低于 20
-- 能访问 npm
-- 能访问 GitHub 的 `microsoft/vscode-loc`
+`npm run package` 依赖 `npx` 拉起 `@vscode/vsce`。常见原因通常不是脚本本身，而是环境问题，比如：
 
-### 10.3 安装后还是英文
+- Node 版本过低
+- 无法访问 npm
+- 无法访问 GitHub 上的 `microsoft/vscode-loc`
 
-按下面顺序排查：
+### 安装后还是有英文
 
-1. 是否真的安装了生成出来的 `.vsix`
-2. 是否重启了 Kiro
-3. 是否把显示语言切到了 `zh-cn`
-4. 若剩余英文集中在 Powers 或若干私有界面，考虑再应用增强补丁
+优先按这个顺序排查：
 
-### 10.4 Kiro 升级后部分中文失效
+1. VSIX 是否真的安装成功
+2. Kiro 是否已经重启
+3. 显示语言是否已经切到 `zh-cn`
+4. 剩余英文是否集中在私有页面
 
-这是正常现象，通常是 Kiro 私有扩展新增了字符串。处理方式：
+如果英文主要出现在欢迎页、Powers、Hooks、右侧会话面板之类的位置，通常就该看增强补丁这一层了。
 
-1. 重新运行 `npm run build`
-2. 重新检查新版本资源
-3. 补充 `src/kiro-package-overrides.json` 或 `src/webview-overrides.json`
+### Kiro 正在运行，补丁打不上
 
-### 10.5 这个仓库能不能公开发布
+先完全退出 Kiro，再执行：
 
-可以公开发布，但建议只公开：
+```bash
+npm run patch:app
+```
 
-- 仓库源码
-- 构建脚本
-- 补丁规则
-- 文档与许可证说明
-
-不建议直接公开分发：
-
-- Kiro 安装包
-- 从 Kiro 安装目录拷贝出来的私有 bundle
-- 已经打好补丁的 Kiro 程序文件
-
-更稳妥的做法是把这个项目作为“非官方社区汉化构建器”发布，而不是把它包装成 Kiro 官方资源。
-
-## 11. 给使用者的推荐操作顺序
-
-最稳的顺序是：
-
-1. `npm run build`
-2. `npm run package`
-3. 在 Kiro 中安装 VSIX
-4. 重启并切换到 `zh-cn`
-5. 如果还想继续把私有界面补齐，再执行 `npm run patch:app:dry`
-6. 确认没问题后再执行 `npm run patch:app`
-
-## 12. 总结
-
-这个项目解决的不是“翻几个菜单名”，而是把 Kiro 汉化拆成一个可维护工程：
-
-- 标准层用官方兼容机制，稳
-- 增强层补 Kiro 私有缺口，全
-- 文稿把原理、构建、安装、维护路线都讲清楚，方便后续接手
-
-如果你后面要继续把更多 Kiro 私有页面彻底补完，最省力的路径就是继续沿用这里的双层结构，而不是回到手工改散文件的方式。
+如果程序还在运行，操作系统可能会拒绝写入正在使用的前端 bundle。
