@@ -1,0 +1,17 @@
+{
+  "name": "kiro-zh-cn-language-pack-builder",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Builds a Chinese (Simplified) language pack and enhancement patch set for Kiro.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node ./scripts/build-language-pack.mjs",
+    "package": "node ./scripts/package-extension.mjs",
+    "patch:app": "node ./scripts/apply-kiro-enhancements.mjs",
+    "patch:app:dry": "node ./scripts/apply-kiro-enhancements.mjs --dry-run"
+  }
+}

@@ -1,0 +1,509 @@
+[
+  {
+    "path": [
+      "description"
+    ],
+    "value": "生成式 AI 辅助开发体验"
+  },
+  {
+    "path": [
+      "capabilities",
+      "untrustedWorkspaces",
+      "description"
+    ],
+    "value": "Kiro 适用于各种工作区"
+  },
+  {
+    "path": [
+      "contributes",
+      "configuration",
+      "properties",
+      "kiroAgent.experiments",
+      "description"
+    ],
+    "value": "Kiro 实验功能状态"
+  },
+  {
+    "path": [
+      "contributes",
+      "configuration",
+      "properties",
+      "kiroAgent.terminalCommandTimeout",
+      "description"
+    ],
+    "value": "终端命令允许运行的最长时间（毫秒）。未设置时将使用内置默认超时。"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      7,
+      "title"
+    ],
+    "value": "聚焦聊天输入框"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      9,
+      "title"
+    ],
+    "value": "将代码块添加到聊天"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      16,
+      "title"
+    ],
+    "value": "开始新的聊天会话"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      17,
+      "title"
+    ],
+    "value": "载入聊天会话"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      27,
+      "title"
+    ],
+    "value": "刷新远程工具"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      29,
+      "title"
+    ],
+    "value": "删除账户"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      35,
+      "title"
+    ],
+    "value": "创建调试日志压缩包"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      48,
+      "title"
+    ],
+    "value": "删除引导文档"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      49,
+      "title"
+    ],
+    "value": "删除钩子"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      50,
+      "title"
+    ],
+    "value": "删除技能"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      51,
+      "shortTitle"
+    ],
+    "value": "润色"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      52,
+      "title"
+    ],
+    "value": "上一份文档"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      53,
+      "title"
+    ],
+    "value": "下一份文档"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      59,
+      "title"
+    ],
+    "value": "继续"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      60,
+      "title"
+    ],
+    "value": "全部执行"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      62,
+      "title"
+    ],
+    "value": "删除规格"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      63,
+      "title"
+    ],
+    "value": "重命名规格"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      64,
+      "title"
+    ],
+    "value": "启用 Shell 集成"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      65,
+      "title"
+    ],
+    "value": "重试"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      66,
+      "title"
+    ],
+    "value": "重新认证"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      67,
+      "title"
+    ],
+    "value": "重新连接"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      68,
+      "title"
+    ],
+    "value": "禁用"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      69,
+      "title"
+    ],
+    "value": "显示 MCP 日志"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      70,
+      "title"
+    ],
+    "value": "测试工具"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      71,
+      "title"
+    ],
+    "value": "启用"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      72,
+      "title"
+    ],
+    "value": "禁用全部工具"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      73,
+      "title"
+    ],
+    "value": "启用全部工具"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      74,
+      "title"
+    ],
+    "value": "禁用"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      75,
+      "title"
+    ],
+    "value": "启用"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      76,
+      "title"
+    ],
+    "value": "重置已批准的 MCP 环境变量"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      76,
+      "category"
+    ],
+    "value": "Kiro Agent"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      77,
+      "title"
+    ],
+    "value": "MCP：从注册表安装"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      78,
+      "title"
+    ],
+    "value": "MCP：重新载入注册表"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      80,
+      "title"
+    ],
+    "value": "生成提交信息"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      81,
+      "title"
+    ],
+    "value": "显示账户仪表板"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      82,
+      "title"
+    ],
+    "value": "讨论"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      83,
+      "title"
+    ],
+    "value": "下一个聊天会话标签"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      84,
+      "title"
+    ],
+    "value": "上一个聊天会话标签"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      85,
+      "title"
+    ],
+    "value": "关闭聊天会话标签"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      86,
+      "title"
+    ],
+    "value": "切换自主模式"
+  },
+  {
+    "path": [
+      "contributes",
+      "commands",
+      87,
+      "title"
+    ],
+    "value": "在聊天中查找"
+  },
+  {
+    "path": [
+      "contributes",
+      "customEditors",
+      1,
+      "displayName"
+    ],
+    "value": "需求查看器"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsContainers",
+      "activitybar",
+      0,
+      "title"
+    ],
+    "value": "聊天"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsContainers",
+      "activitybar",
+      2,
+      "title"
+    ],
+    "value": "能力包"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsContainers",
+      "panel",
+      0,
+      "title"
+    ],
+    "value": "ACP 调试"
+  },
+  {
+    "path": [
+      "contributes",
+      "views",
+      "kiro",
+      1,
+      "name"
+    ],
+    "value": "规格"
+  },
+  {
+    "path": [
+      "contributes",
+      "views",
+      "kiroDevPanel",
+      0,
+      "name"
+    ],
+    "value": "ACP 检查器"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsWelcome",
+      0,
+      "contents"
+    ],
+    "value": "打开一个项目以开始使用 Kiro\n[打开项目](command:workbench.action.files.openFolder)"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsWelcome",
+      1,
+      "contents"
+    ],
+    "value": "打开一个项目以开始使用 Kiro\n[打开项目](command:workbench.action.files.openFolderViaWorkspace)"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsWelcome",
+      2,
+      "contents"
+    ],
+    "value": "创建项目计划来开发复杂功能和服务\n\n[$(add) 创建新规格](command:kiro.spec.explorerCreateSpec)"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsWelcome",
+      3,
+      "contents"
+    ],
+    "value": "用于引导 Agent 的行为和响应\n[生成引导文档](command:kiro.steering.createInitialSteering)"
+  },
+  {
+    "path": [
+      "contributes",
+      "viewsWelcome",
+      4,
+      "contents"
+    ],
+    "value": "自动化文档、代码清理或语言本地化等任务\n\n[$(add) 创建新钩子](command:kiroAgent.hooks.createNew)"
+  }
+]
